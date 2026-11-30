@@ -12,6 +12,7 @@ declare function getSelectedNetworks(): Record<string, unknown> | null;
 
 interface Window {
   opts: Record<string, unknown>; // options object
+  localization?: Record<string, unknown>;
   api: string; // base api path
   subpath: string; // base api subpath
   logger: HTMLElement | null; // global logger element
@@ -23,4 +24,30 @@ interface Window {
   getSettingsTabs: () => NodeListOf<Element>;
   getServerInfo: () => Promise<void>;
   getSelectedNetworks: () => Record<string, unknown> | null;
+  chatPromptAutocomplete?: {
+    search: (value: string, selectionStart: number, selectionEnd: number) => {
+      from: number;
+      to: number;
+      query: string;
+      options: {
+        label: string;
+        kind: 'tag' | 'lora' | 'embed' | 'wildcard';
+        detail: string;
+        glyph: string;
+        color: string;
+        count: string;
+        from: number;
+        to: number;
+        insert: string;
+        cursor: number;
+      }[];
+    } | null;
+  };
+  requestProgress?: (id_task?: string, progressEl?: HTMLElement | null, galleryEl?: HTMLElement | null, atEnd?: (() => void) | null, onProgress?: ((progress: unknown) => void) | null, once?: boolean) => void;
+  galleryClickEventHandler?: (event: MouseEvent) => void;
+  chatImageViewer?: {
+    navigate: (artifactId: string, offset: number) => Promise<{ artifactId: string; src: string } | null>;
+    download: (artifactId: string) => Promise<void>;
+    remove: (artifactId: string) => void;
+  };
 }
