@@ -5977,6 +5977,9 @@ div#gallery_results_mobile_tabitem {
 .chat-processed {
   color: var(--sd-main-accent-color);
 }
+.chat-error {
+  color: var(--color-error);
+}
 .chat-composer .cm-chat-comment {
   color: var(--sd-muted-color);
   font-style: italic;

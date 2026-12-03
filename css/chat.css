@@ -510,6 +510,10 @@
   color: var(--sd-main-accent-color); 
 }
 
+.chat-error {
+  color: var(--color-red);
+}
+
 .chat-composer .cm-chat-comment {
   color: var(--sd-muted-color);
   font-style: italic;
