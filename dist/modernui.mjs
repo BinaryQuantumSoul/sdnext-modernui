@@ -1833,7 +1833,6 @@ async function applyAutoHide() {
         child.classList.toggle("hidden-animate");
       }
       hideSiblings(evt.target?.nextElementSibling);
-      log("autoHide", { id, hide: elem.classList.contains("minimize") });
     };
     if (getStored(`hide_${id}`)) {
       elem.click();
@@ -1846,7 +1845,6 @@ async function applyAutoHide() {
       const id = el.id || el.innerText;
       el.classList.toggle("minimize");
       setStored(`hide_${id}`, el.classList.contains("minimize"));
-      log("autoHide", { id, hide: el.classList.contains("minimize") });
       evt.stopPropagation();
       evt.stopImmediatePropagation();
     }

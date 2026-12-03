@@ -117,7 +117,7 @@ export async function applyAutoHide(): Promise<void> {
         child.classList.toggle('hidden-animate');
       }
       hideSiblings((evt.target as Element)?.nextElementSibling);
-      log('autoHide', { id, hide: elem.classList.contains('minimize') });
+      // log('autoHide', { id, hide: elem.classList.contains('minimize') });
     };
     if (getStored(`hide_${id}`)) {
       (elem as HTMLElement).click();
@@ -135,7 +135,7 @@ export async function applyAutoHide(): Promise<void> {
       const id = el.id || (el as HTMLElement).innerText;
       el.classList.toggle('minimize');
       setStored(`hide_${id}`, el.classList.contains('minimize'));
-      log('autoHide', { id, hide: el.classList.contains('minimize') });
+      // log('autoHide', { id, hide: el.classList.contains('minimize') });
       evt.stopPropagation();
       evt.stopImmediatePropagation();
     }
