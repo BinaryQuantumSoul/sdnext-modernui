@@ -3041,6 +3041,10 @@ div#quicksettings div+button {
   text-wrap: auto;
 }
 
+.infotext div {
+  margin-bottom: 0.6em;
+}
+
 .tooltip {
   background: var(--sd-main-accent-color);
   border: 1px solid var(--sd-input-border-color);
