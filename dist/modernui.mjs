@@ -516,6 +516,17 @@ function functionWaitForFlag(checkFlag) {
 
 // src/components.ts
 var splitInstances = {};
+var collapsedAsideTabs = /* @__PURE__ */ new Set(["gallery_nav", "scheduler_nav", "caption_nav", "extras_nav"]);
+var asideExpanded = true;
+function updateAsideForTab(tab) {
+  const appUiUx = state.appUiUx;
+  const aside = appUiUx?.querySelector("#accordion-aside");
+  if (!appUiUx || !aside || tab.getAttribute("tabGroup") !== "main_group") return;
+  const shouldExpand = !collapsedAsideTabs.has(tab.id) && asideExpanded;
+  if (aside.classList.contains("expand") !== shouldExpand) {
+    appUiUx.querySelector("#acc-arrow-button")?.click();
+  }
+}
 function initSplitComponents() {
   const appUiUx = state.appUiUx;
   if (!appUiUx) return;
@@ -594,13 +605,24 @@ function initAccordionComponents() {
     const accSplit = acc.closest(".split-container");
     const accTrigger = appUiUx.querySelector(acc.getAttribute("iconTrigger") ?? "");
     if (accTrigger) elem.classList.add("pointer-events-none");
+    if (acc.id === "accordion-aside") {
+      const savedExpanded = getStored("ui-accordion-aside-expanded");
+      const savedClasses = getStored(`ui-${acc.id}-class`);
+      if (typeof savedExpanded === "boolean") asideExpanded = savedExpanded;
+      else if (typeof savedClasses === "string") asideExpanded = savedClasses.includes("expand");
+      else asideExpanded = true;
+    }
     if (accSplit && acc.className.indexOf("accordion-vertical") !== -1 && accSplit.className.indexOf("split") !== -1) {
       acc.classList.add("expand");
       const splitInstance = splitInstances[accSplit.parentElement?.id ?? ""];
       accSplit.setAttribute("data-sizes", JSON.stringify(splitInstance.getSizes()));
-      accTrigger?.addEventListener("click", () => {
+      accTrigger?.addEventListener("click", (evt) => {
         acc.classList.toggle("expand");
         setStored(`ui-${acc.id}-class`, acc.className);
+        if (acc.id === "accordion-aside" && evt.isTrusted) {
+          asideExpanded = acc.classList.contains("expand");
+          setStored("ui-accordion-aside-expanded", asideExpanded);
+        }
         if (accSplit.className.indexOf("v-expand") !== -1) {
           accSplit.classList.remove("v-expand");
           accSplit.style.removeProperty("min-width");
@@ -698,6 +720,7 @@ function initTabComponents() {
       const wasActive = elem.classList.contains("active");
       showActive(elem);
       triggerAccordion(elem, wasActive, false);
+      updateAsideForTab(elem);
     });
     const storedTab = uid ? getStored(`tab-${uid}-current`) || "" : "";
     const active = storedTab ? storedTab === elem.id : elem.getAttribute("active");
@@ -725,6 +748,11 @@ function initTabComponents() {
     }
     showHideAnchors(anchor, 1);
   });
+}
+function applyAsideStateForCurrentTab() {
+  const appUiUx = state.appUiUx;
+  const activeTab = appUiUx?.querySelector('.xtabs-tab[tabGroup="main_group"].active');
+  if (activeTab) updateAsideForTab(activeTab);
 }
 function initButtonComponents() {
   const appUiUx = state.appUiUx;
@@ -2078,6 +2106,7 @@ async function mainUiUx() {
     showContributors();
     switchMobile();
     restoreAccordionState();
+    applyAsideStateForCurrentTab();
     trackAsideFocus();
     applyAutoHide();
     applyTweaks();

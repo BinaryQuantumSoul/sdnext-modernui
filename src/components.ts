@@ -5,6 +5,18 @@ import { state } from './state';
 import { getStored, setStored } from './utils';
 
 const splitInstances: Record<string, SplitInstance> = {};
+const collapsedAsideTabs = new Set(['gallery_nav', 'scheduler_nav', 'caption_nav', 'extras_nav']);
+let asideExpanded = true;
+
+function updateAsideForTab(tab: Element): void {
+  const appUiUx = state.appUiUx;
+  const aside = appUiUx?.querySelector('#accordion-aside');
+  if (!appUiUx || !aside || tab.getAttribute('tabGroup') !== 'main_group') return;
+  const shouldExpand = !collapsedAsideTabs.has(tab.id) && asideExpanded;
+  if (aside.classList.contains('expand') !== shouldExpand) {
+    appUiUx.querySelector<HTMLElement>('#acc-arrow-button')?.click();
+  }
+}
 
 export function initSplitComponents(): void {
   const appUiUx = state.appUiUx;
@@ -86,13 +98,24 @@ export function initAccordionComponents(): void {
     const accSplit = acc.closest('.split-container');
     const accTrigger = appUiUx.querySelector(acc.getAttribute('iconTrigger') ?? '');
     if (accTrigger) elem.classList.add('pointer-events-none');
+    if (acc.id === 'accordion-aside') {
+      const savedExpanded = getStored('ui-accordion-aside-expanded');
+      const savedClasses = getStored(`ui-${acc.id}-class`);
+      if (typeof savedExpanded === 'boolean') asideExpanded = savedExpanded;
+      else if (typeof savedClasses === 'string') asideExpanded = savedClasses.includes('expand');
+      else asideExpanded = true;
+    }
     if (accSplit && acc.className.indexOf('accordion-vertical') !== -1 && accSplit.className.indexOf('split') !== -1) {
       acc.classList.add('expand');
       const splitInstance = splitInstances[accSplit.parentElement?.id ?? ''];
       accSplit.setAttribute('data-sizes', JSON.stringify(splitInstance.getSizes()));
-      accTrigger?.addEventListener('click', () => {
+      accTrigger?.addEventListener('click', (evt: Event) => {
         acc.classList.toggle('expand');
         setStored(`ui-${acc.id}-class`, acc.className);
+        if (acc.id === 'accordion-aside' && evt.isTrusted) {
+          asideExpanded = acc.classList.contains('expand');
+          setStored('ui-accordion-aside-expanded', asideExpanded);
+        }
         if (accSplit.className.indexOf('v-expand') !== -1) {
           accSplit.classList.remove('v-expand');
           (accSplit as HTMLElement).style.removeProperty('min-width');
@@ -198,6 +221,7 @@ export function initTabComponents(): void {
       const wasActive = elem.classList.contains('active');
       showActive(elem);
       triggerAccordion(elem, wasActive, false);
+      updateAsideForTab(elem);
     });
 
     const storedTab = uid ? (getStored(`tab-${uid}-current`) as string) || '' : '';
@@ -229,6 +253,12 @@ export function initTabComponents(): void {
     }
     showHideAnchors(anchor, 1);
   });
+}
+
+export function applyAsideStateForCurrentTab(): void {
+  const appUiUx = state.appUiUx;
+  const activeTab = appUiUx?.querySelector('.xtabs-tab[tabGroup="main_group"].active');
+  if (activeTab) updateAsideForTab(activeTab);
 }
 
 export function initButtonComponents(): void {
