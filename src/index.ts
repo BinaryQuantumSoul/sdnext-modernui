@@ -5,6 +5,7 @@ import {
   restoreAccordionState,
   initAccordionComponents,
   initTabComponents,
+  applyAsideStateForCurrentTab,
   initButtonComponents,
   setupToolButtons,
   setupDropdowns,
@@ -106,6 +107,7 @@ async function mainUiUx(): Promise<void> {
     showContributors();
     switchMobile();
     restoreAccordionState();
+    applyAsideStateForCurrentTab();
     trackAsideFocus();
     applyAutoHide();
     applyTweaks();

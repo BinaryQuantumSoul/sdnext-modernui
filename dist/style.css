@@ -3308,6 +3308,9 @@ div#quicksettings div + button {
   white-space: pre;
   text-wrap: auto;
 }
+.infotext div {
+  margin-bottom: 0.6em;
+}
 .tooltip {
   background: var(--sd-main-accent-color);
   border: 1px solid var(--sd-input-border-color);
@@ -4210,17 +4213,11 @@ div#changelog_result p {
 #gpuChart {
   overflow: hidden;
 }
-#civitai_token textarea,
-#hf_token textarea,
-#setting_huggingface_token textarea {
+#settings_section_tab_tokens textarea {
   filter: blur(4px);
 }
-#civitai_token textarea:hover,
-#hf_token textarea:hover,
-#setting_huggingface_token textarea:hover,
-#civitai_token textarea:focus,
-#hf_token textarea:focus,
-#setting_huggingface_token textarea:focus {
+#settings_section_tab_tokens textarea:hover,
+#settings_section_tab_tokens textarea:focus {
   filter: blur(0);
 }
 .disabled-look textarea {
@@ -5976,6 +5973,9 @@ div#gallery_results_mobile_tabitem {
 }
 .chat-processed {
   color: var(--sd-main-accent-color);
+}
+.chat-error {
+  color: var(--color-red);
 }
 .chat-composer .cm-chat-comment {
   color: var(--sd-muted-color);
